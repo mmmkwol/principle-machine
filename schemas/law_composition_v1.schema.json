@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://yuanli.local/schemas/law_composition_v1.schema.json",
+  "title": "Yuanli LawCompositionContract v1",
+  "type": "object",
+  "required": ["version", "derivative_combiners", "constraint_order", "constraint_overrides"],
+  "properties": {
+    "version": {"const": "yuanli.law-composition/v1"},
+    "derivative_combiners": {
+      "type": "object",
+      "propertyNames": {"pattern": "^objects\\.[^.]+\\.[^.]+$"},
+      "additionalProperties": {"const": "sum"}
+    },
+    "constraint_order": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "constraint_overrides": {
+      "type": "object",
+      "propertyNames": {"pattern": "^objects\\.[^.]+\\.[^.]+$"},
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 2,
+        "uniqueItems": true,
+        "items": {"type": "string", "minLength": 1}
+      }
+    }
+  },
+  "additionalProperties": false
+}

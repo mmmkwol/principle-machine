@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://yuanli.local/schemas/simulation_v1.schema.json",
+  "title": "Yuanli Continuous Simulation Program v1",
+  "type": "object",
+  "required": ["version", "scenario", "object_id", "parameters", "initial_state", "config", "metadata"],
+  "properties": {
+    "version": {"const": "yuanli.simulation/v1"},
+    "scenario": {
+      "enum": ["free_fall", "projectile", "uniform_acceleration", "shm", "coupled_pair", "force_balance", "single_bounce"]
+    },
+    "object_id": {"type": "string", "minLength": 1},
+    "parameters": {"type": "object"},
+    "initial_state": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {"type": "number"}
+      }
+    },
+    "concurrent_update": {
+      "anyOf": [
+        {"$ref": "concurrent_update_v1.schema.json"},
+        {"type": "null"}
+      ]
+    },
+    "law_composition": {
+      "anyOf": [
+        {"$ref": "law_composition_v1.schema.json"},
+        {"type": "null"}
+      ]
+    },
+    "initial_relations": {
+      "type": "array",
+      "items": {"type": "object"}
+    },
+    "initial_provenance": {
+      "type": "object",
+      "additionalProperties": {"type": "object"}
+    },
+    "config": {
+      "type": "object",
+      "required": ["dt", "integrator", "event_tolerance", "max_event_iterations", "rounding_digits"],
+      "properties": {
+        "dt": {"type": "number", "exclusiveMinimum": 0},
+        "integrator": {"const": "rk4"},
+        "event_tolerance": {"type": "number", "exclusiveMinimum": 0},
+        "max_event_iterations": {"type": "integer", "minimum": 1},
+        "rounding_digits": {"type": "integer", "minimum": 0}
+      },
+      "additionalProperties": false
+    },
+    "metadata": {"type": "object"}
+  },
+  "additionalProperties": false
+}

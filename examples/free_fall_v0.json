@@ -1,0 +1,33 @@
+{
+  "ir_version": "yuanli.ir/v0",
+  "formula": "free_fall",
+  "params": {
+    "height": 20,
+    "gravity": 9.8
+  },
+  "param_sources": {
+    "height": {
+      "source": "explicit",
+      "note": "用户明确给出20米",
+      "confidence": 1.0
+    },
+    "gravity": {
+      "source": "program",
+      "note": "地球近地面默认值",
+      "confidence": 1.0
+    }
+  },
+  "intent": "solve",
+  "persistent": true,
+  "object_name": "ball",
+  "object_types": {
+    "ball": "rigid_body"
+  },
+  "scene_objects": {
+    "ball": {
+      "position_y": 20
+    }
+  },
+  "analysis": "选择自由落体公式。",
+  "assumptions": ["忽略空气阻力"]
+}

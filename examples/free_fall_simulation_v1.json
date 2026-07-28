@@ -1,0 +1,26 @@
+{
+  "version": "yuanli.simulation/v1",
+  "scenario": "free_fall",
+  "object_id": "ball",
+  "parameters": {
+    "height": 20.0,
+    "gravity": 9.8
+  },
+  "initial_state": {
+    "ball": {
+      "position_y": 20.0,
+      "velocity_y": 0.0,
+      "acceleration_y": -9.8
+    }
+  },
+  "config": {
+    "dt": 0.1,
+    "integrator": "rk4",
+    "event_tolerance": 1e-9,
+    "max_event_iterations": 80,
+    "rounding_digits": 12
+  },
+  "metadata": {
+    "description": "T4 自由落体持续模拟示例"
+  }
+}

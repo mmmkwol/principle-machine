@@ -1,0 +1,27 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+
+# 本地模型配置包含 API 密钥，只保留脱敏模板。
+configs/models.json
+release/
+output/
+tmp/
+.tmp_pdf_tooling/
+.pnpm-store/
+/test/
+/test1/
+/test2/
+
+# 运行记录可能包含用户问题和模型输出，不提交版本库。
+run_records/*.jsonl
+run_records/*.yuanli.json
+!run_records/.gitkeep
+
+# 本地生成的动画。
+*.gif
+*.mp4

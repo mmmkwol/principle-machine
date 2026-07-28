@@ -1,0 +1,127 @@
+{
+  "schema_version": "yuanli.baseline-cases/v1",
+  "description": "完整、已消歧 IR 的确定性程序基线；不调用 LLM。",
+  "cases": [
+    {
+      "id": "free_fall_20m",
+      "category": "single_formula",
+      "question": "一个球从20米高处自由落下，多久落地，落地速度是多少？",
+      "ir": {
+        "ir_version": "yuanli.ir/v0",
+        "formula": "free_fall",
+        "params": {"height": 20, "gravity": 9.8},
+        "param_sources": {
+          "height": {"source": "explicit", "confidence": 1.0},
+          "gravity": {"source": "explicit", "confidence": 1.0}
+        },
+        "intent": "solve",
+        "persistent": true,
+        "object_name": "ball",
+        "scene_objects": {"ball": {"position_y": 20}}
+      },
+      "expected": {
+        "success": true,
+        "results": [{"time": 2.0203, "velocity": 19.8, "position_y": 0}],
+        "state_after": {"ball": {"time": 2.0203, "velocity": 19.8, "position_y": 0}}
+      }
+    },
+    {
+      "id": "spring_to_projectile_chain",
+      "category": "formula_chain",
+      "question": "弹簧把球以10米每秒水平弹出5米高的平台，预测落点。",
+      "ir": {
+        "ir_version": "yuanli.ir/v0",
+        "formulas": [
+          {
+            "formula": "spring_launch",
+            "object_name": "ball",
+            "params": {"spring_constant": 200, "compression": 0.5, "mass": 0.5}
+          },
+          {
+            "formula": "projectile_horizontal",
+            "object_name": "ball",
+            "params": {"initial_velocity": 10, "height": 5, "gravity": 9.8}
+          }
+        ],
+        "intent": "solve",
+        "persistent": true,
+        "scene_objects": {
+          "ball": {"mass": 0.5, "position_y": 5},
+          "spring": {"spring_constant": 200, "compression": 0.5}
+        }
+      },
+      "expected": {
+        "success": true,
+        "results": [
+          {"velocity": 10.0, "elastic_potential_energy": 25.0},
+          {"time": 1.0102, "range": 10.1, "final_velocity": 14.07, "vx": 10, "vy": -9.9}
+        ],
+        "state_after": {
+          "ball": {"mass": 0.5, "time": 1.0102, "vx": 10, "vy": -9.9, "position_x": 10.1, "position_y": 0}
+        }
+      }
+    },
+    {
+      "id": "hypothetical_acceleration",
+      "category": "hypothetical_non_persistent",
+      "question": "如果汽车以每秒3米的加速度继续4秒，会怎样？",
+      "initial_state": {"car": {"velocity": 2, "position": 0}},
+      "ir": {
+        "ir_version": "yuanli.ir/v0",
+        "formula": "uniform_acceleration",
+        "params": {"initial_velocity": 2, "acceleration": 3, "time": 4},
+        "intent": "hypothetical",
+        "persistent": false,
+        "object_name": "car"
+      },
+      "expected": {
+        "success": true,
+        "results": [{"final_velocity": 14, "displacement": 32.0}],
+        "state_after": {"car": {"velocity": 2, "position": 0}}
+      }
+    },
+    {
+      "id": "elastic_collision_event",
+      "category": "event_persistent",
+      "question": "两个等质量小球已经发生完全弹性碰撞。",
+      "ir": {
+        "ir_version": "yuanli.ir/v0",
+        "formula": "collision",
+        "params": {
+          "mass1": 1,
+          "velocity1_before": 10,
+          "mass2": 1,
+          "velocity2_before": 0,
+          "collision_type": "elastic"
+        },
+        "intent": "event",
+        "persistent": true,
+        "object_name": "two_ball_system",
+        "scene_objects": {"ball_1": {"mass": 1}, "ball_2": {"mass": 1}}
+      },
+      "expected": {
+        "success": true,
+        "results": [{"v1f": 0.0, "v2f": 10.0, "p_before": 10, "p_after": 10.0}],
+        "state_after": {"two_ball_system": {"v1f": 0.0, "v2f": 10.0}}
+      }
+    },
+    {
+      "id": "ohm_law_12v_4ohm",
+      "category": "cross_domain_formula",
+      "question": "12伏电压接4欧姆电阻，电流是多少？",
+      "ir": {
+        "ir_version": "yuanli.ir/v0",
+        "formula": "ohm_law",
+        "params": {"voltage": 12, "resistance": 4},
+        "intent": "solve",
+        "persistent": true,
+        "object_name": "circuit"
+      },
+      "expected": {
+        "success": true,
+        "results": [{"current": 3.0}],
+        "state_after": {"circuit": {"current": 3.0}}
+      }
+    }
+  ]
+}

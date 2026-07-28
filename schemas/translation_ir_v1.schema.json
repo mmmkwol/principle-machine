@@ -1,0 +1,323 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://principle-machine.local/schemas/translation-ir-v1.schema.json",
+  "title": "Principle Machine Translation IR v1",
+  "type": "object",
+  "required": [
+    "ir_version",
+    "intent",
+    "persistent",
+    "program",
+    "world",
+    "knowledge"
+  ],
+  "properties": {
+    "ir_version": {
+      "const": "yuanli.ir/v1"
+    },
+    "intent": {
+      "enum": [
+        "solve",
+        "hypothetical",
+        "event",
+        "setup",
+        "query",
+        "simulate"
+      ]
+    },
+    "persistent": {
+      "type": "boolean"
+    },
+    "program": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/programStep"
+      }
+    },
+    "world": {
+      "$ref": "#/$defs/world"
+    },
+    "knowledge": {
+      "$ref": "#/$defs/knowledge"
+    },
+    "missing_params": {
+      "type": "array"
+    },
+    "simulation": {
+      "type": ["object", "null"],
+      "properties": {
+        "dt": {"type": "number", "exclusiveMinimum": 0},
+        "duration": {"type": "number", "exclusiveMinimum": 0},
+        "formula_index": {"type": "integer", "minimum": 0},
+        "auto_run": {"type": "boolean"}
+      },
+      "additionalProperties": false
+    },
+    "metadata": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "provenance": {
+      "type": "object",
+      "required": [
+        "source",
+        "actor",
+        "note",
+        "confidence",
+        "observed_at"
+      ],
+      "properties": {
+        "source": {
+          "enum": [
+            "explicit",
+            "converted",
+            "estimated",
+            "missing",
+            "state_machine",
+            "calc_log",
+            "auto_fill",
+            "user_corrected",
+            "program",
+            "unknown"
+          ]
+        },
+        "note": {
+          "type": "string"
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "actor": {
+          "enum": [
+            "user",
+            "llm",
+            "program",
+            "external"
+          ]
+        },
+        "observed_at": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "binding": {
+      "type": "object",
+      "required": [
+        "value",
+        "unit",
+        "dimension",
+        "provenance"
+      ],
+      "properties": {
+        "value": {},
+        "unit": {
+          "type": "string"
+        },
+        "dimension": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "provenance": {
+          "$ref": "#/$defs/provenance"
+        },
+        "object_id": {
+          "type": "string"
+        },
+        "property_path": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "programStep": {
+      "type": "object",
+      "required": [
+        "step_id",
+        "formula",
+        "object_id",
+        "bindings"
+      ],
+      "properties": {
+        "step_id": {
+          "type": "string"
+        },
+        "formula": {
+          "type": "string"
+        },
+        "object_id": {
+          "type": "string"
+        },
+        "bindings": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/binding"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "object": {
+      "type": "object",
+      "required": [
+        "type",
+        "properties"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "generic",
+            "rigid_body",
+            "person",
+            "surface",
+            "spring",
+            "celestial_body",
+            "fluid",
+            "gas",
+            "circuit",
+            "thermal_body",
+            "system",
+            "container"
+          ]
+        },
+        "properties": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/binding"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "relation": {
+      "type": "object",
+      "required": [
+        "type",
+        "subject",
+        "object"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "on",
+            "inside",
+            "contains",
+            "connected_to",
+            "attached_to",
+            "touching",
+            "supported_by",
+            "part_of",
+            "near",
+            "above",
+            "below"
+          ]
+        },
+        "subject": {
+          "type": "string"
+        },
+        "object": {
+          "type": "string"
+        },
+        "provenance": {
+          "$ref": "#/$defs/provenance"
+        }
+      },
+      "additionalProperties": false
+    },
+    "world": {
+      "type": "object",
+      "required": [
+        "objects",
+        "relations"
+      ],
+      "properties": {
+        "objects": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/object"
+          }
+        },
+        "relations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/relation"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "claim": {
+      "type": "object",
+      "required": [
+        "kind",
+        "path",
+        "value",
+        "provenance"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "value": {},
+        "provenance": {
+          "$ref": "#/$defs/provenance"
+        }
+      },
+      "additionalProperties": false
+    },
+    "assumption": {
+      "type": "object",
+      "required": [
+        "id",
+        "statement"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "statement": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "knowledge": {
+      "type": "object",
+      "required": [
+        "facts",
+        "estimates",
+        "assumptions"
+      ],
+      "properties": {
+        "facts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/claim"
+          }
+        },
+        "estimates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/claim"
+          }
+        },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/assumption"
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

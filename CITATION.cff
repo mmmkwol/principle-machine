@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite both the software release and the associated paper."
+title: "Principle Machine"
+abstract: "A program-governed, law-executing world simulation prototype with formal intermediate representations, candidate adjudication, transactional state, continuous-discrete simulation, and replayable execution evidence."
+type: software
+authors:
+  - family-names: "Yuan"
+    given-names: "Tian"
+version: "0.1.0"
+date-released: "2026-07-27"
+doi: "10.5281/zenodo.21623899"
+license: "GPL-3.0-only"
+keywords:
+  - "world models"
+  - "first principles"
+  - "neuro-symbolic systems"
+  - "executable laws"
+  - "deterministic simulation"
+  - "replayable computation"
+preferred-citation:
+  type: article
+  authors:
+    - family-names: "Yuan"
+      given-names: "Tian"
+  title: "Principles as Dynamics: A Program-Governed World Simulation Prototype"
+  year: 2026
+  doi: "10.5281/zenodo.21622085"

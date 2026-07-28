@@ -1,0 +1,8 @@
+# 原理机 T0 可复现基线（Python 3.12/3.13）
+# 这里固定直接依赖；含传递依赖哈希的部署锁应在目标 Python 环境中
+# 使用 pip-tools/uv 重新生成，并在 CI 中验证。
+PyQt5==5.15.11
+openai==1.79.0
+matplotlib==3.10.3
+numpy==2.2.6
+Pillow==11.2.1

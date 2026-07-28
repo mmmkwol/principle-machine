@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://yuanli.local/schemas/causal_query_v1.schema.json",
+  "title": "Yuanli CausalQuery v1",
+  "type": "object",
+  "required": [
+    "query_id", "kind", "step_index", "object_id", "field_name",
+    "event_id", "occurrence", "process_id", "version"
+  ],
+  "properties": {
+    "query_id": {"type": "string", "minLength": 1},
+    "kind": {"enum": ["state_change", "event", "process"]},
+    "step_index": {"type": ["integer", "null"], "minimum": 1},
+    "object_id": {"type": ["string", "null"], "minLength": 1},
+    "field_name": {"type": ["string", "null"], "minLength": 1},
+    "event_id": {"type": ["string", "null"], "minLength": 1},
+    "occurrence": {"type": "integer", "minimum": 0},
+    "process_id": {"type": ["string", "null"], "minLength": 1},
+    "version": {"const": "yuanli.causal-query/v1"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"kind": {"const": "state_change"}}},
+      "then": {
+        "properties": {
+          "step_index": {"type": "integer", "minimum": 1},
+          "object_id": {"type": "string", "minLength": 1},
+          "field_name": {"type": "string", "minLength": 1},
+          "event_id": {"type": "null"},
+          "process_id": {"type": "null"}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"kind": {"const": "event"}}},
+      "then": {
+        "properties": {
+          "step_index": {"type": "null"},
+          "object_id": {"type": "null"},
+          "field_name": {"type": "null"},
+          "event_id": {"type": "string", "minLength": 1},
+          "process_id": {"type": "null"}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"kind": {"const": "process"}}},
+      "then": {
+        "properties": {
+          "step_index": {"type": "null"},
+          "object_id": {"type": "null"},
+          "field_name": {"type": "null"},
+          "event_id": {"type": "null"},
+          "process_id": {"type": "string", "minLength": 1}
+        }
+      }
+    }
+  ],
+  "additionalProperties": false
+}

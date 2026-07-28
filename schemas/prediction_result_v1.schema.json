@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://yuanli.local/schemas/prediction_result_v1.schema.json",
+  "title": "Yuanli PredictionResult v1",
+  "type": "object",
+  "required": [
+    "version", "query", "source", "prediction_branch", "outcome",
+    "reached_time", "reached_target", "status", "step_count", "values",
+    "provenance", "events", "snapshot_hash", "trace_hash", "result_hash"
+  ],
+  "properties": {
+    "version": {"const": "yuanli.prediction-result/v1"},
+    "query": {"$ref": "prediction_query_v1.schema.json"},
+    "source": {
+      "type": "object",
+      "required": ["branch_id", "branch_contract_hash", "time", "state_hash", "runtime_fingerprint"],
+      "properties": {
+        "branch_id": {"type": "string", "minLength": 1},
+        "branch_contract_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "time": {"type": "number", "minimum": 0},
+        "state_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "runtime_fingerprint": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      },
+      "additionalProperties": false
+    },
+    "prediction_branch": {"$ref": "state_branch_v1.schema.json"},
+    "outcome": {
+      "enum": ["target_reached", "event_found", "no_event_before_target", "terminated_before_target"]
+    },
+    "reached_time": {"type": "number", "minimum": 0},
+    "reached_target": {"type": "boolean"},
+    "status": {"enum": ["running", "paused", "completed"]},
+    "step_count": {"type": "integer", "minimum": 0},
+    "values": {"type": "object"},
+    "provenance": {"type": "object"},
+    "events": {"type": "array", "items": {"type": "object"}},
+    "snapshot_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "trace_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "trace": {"type": "array", "items": {"type": "object"}},
+    "result_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  },
+  "additionalProperties": false
+}

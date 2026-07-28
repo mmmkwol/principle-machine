@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://yuanli.local/schemas/prediction_query_v1.schema.json",
+  "title": "Yuanli PredictionQuery v1",
+  "type": "object",
+  "required": ["query_id", "kind", "target_time", "object_ids", "fields", "include_trace", "version"],
+  "properties": {
+    "query_id": {"type": "string", "minLength": 1},
+    "kind": {"enum": ["state_at", "events_until", "next_event"]},
+    "target_time": {"type": "number", "minimum": 0},
+    "object_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "fields": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "uniqueItems": true,
+        "items": {"type": "string", "minLength": 1}
+      }
+    },
+    "include_trace": {"type": "boolean"},
+    "version": {"const": "yuanli.prediction-query/v1"}
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://yuanli.local/schemas/phase_boundary_v1.schema.json",
+  "title": "Yuanli PhaseBoundaryContract v1",
+  "type": "object",
+  "required": ["version", "continuous_fields", "allowed_discontinuities", "tolerance"],
+  "properties": {
+    "version": {"const": "yuanli.phase-boundary/v1"},
+    "continuous_fields": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^objects\\.[^.]+\\.[^.]+$"}
+    },
+    "allowed_discontinuities": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^objects\\.[^.]+\\.[^.]+$"}
+    },
+    "tolerance": {"type": "number", "minimum": 0}
+  },
+  "additionalProperties": false
+}

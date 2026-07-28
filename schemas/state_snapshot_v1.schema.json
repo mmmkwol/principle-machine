@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://yuanli.local/schemas/state_snapshot_v1.schema.json",
+  "title": "Yuanli StateSnapshot v1",
+  "type": "object",
+  "required": ["version", "time", "objects", "relations", "provenance", "status", "step_index", "metadata"],
+  "properties": {
+    "version": {"const": "yuanli.state-snapshot/v1"},
+    "time": {"type": "number", "minimum": 0},
+    "objects": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {"type": "number"}
+      }
+    },
+    "relations": {"type": "array", "items": {"type": "object"}},
+    "provenance": {"type": "object", "additionalProperties": {"type": "object"}},
+    "status": {"enum": ["running", "paused", "completed"]},
+    "step_index": {"type": "integer", "minimum": 0},
+    "metadata": {"type": "object"}
+  },
+  "additionalProperties": false
+}

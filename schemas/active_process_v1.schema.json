@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://yuanli.local/schemas/active_process_v1.schema.json",
+  "title": "Yuanli ActiveProcess v1",
+  "type": "object",
+  "required": ["version", "process_id", "law_id", "object_ids", "start_time", "parameters", "termination_condition", "law_reference", "phase_id", "status", "end_time", "termination_event"],
+  "properties": {
+    "version": {"const": "yuanli.active-process/v1"},
+    "process_id": {"type": "string", "minLength": 1},
+    "law_id": {"type": "string", "minLength": 1},
+    "object_ids": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+    "start_time": {"type": "number", "minimum": 0},
+    "parameters": {"type": "object"},
+    "termination_condition": {"type": "object"},
+    "law_reference": {"type": "object"},
+    "phase_id": {"type": "string"},
+    "status": {"enum": ["active", "paused", "completed"]},
+    "end_time": {"type": ["number", "null"]},
+    "termination_event": {"type": ["string", "null"]}
+  },
+  "additionalProperties": false
+}
