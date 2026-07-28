@@ -25,3 +25,7 @@ run_records/*.yuanli.json
 # 本地生成的动画。
 *.gif
 *.mp4
+
+# GitHub README 与公开演示记录中的精选动画。
+!docs/assets/readme/*.gif
+!sample/*_assets/animation_*.gif

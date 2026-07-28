@@ -14,10 +14,81 @@ Simulation Prototype*, [DOI: 10.5281/zenodo.21622085](https://doi.org/10.5281/ze
 
 Software archive: [DOI: 10.5281/zenodo.21623899](https://doi.org/10.5281/zenodo.21623899).
 
+> **Let the language model interpret the world; let the program decide how the
+> world evolves.**
+
 The current desktop UI and most generated explanations are in Chinese. The
 computational identifiers, formal IR, schemas, and replay records are
 language-neutral or English-based. A full bilingual UI is planned separately;
 this English README documents the frozen 0.1.0 research snapshot.
+
+## See one run
+
+The example below starts from a natural-language request: launch a ball
+horizontally at `10 m/s` from a height of `5 m`, ignore air resistance, and
+simulate until ground contact.
+
+The LLM proposes a structured interpretation. The program then validates the
+IR, object types, inputs, preconditions, and executable-law contract before it
+creates an isolated simulation session. The right-hand calculation view shows
+the actual program trace: one integration step, event-driven advancement,
+pre- and post-event state, step hashes, and explicit state commitment.
+
+![White-box projectile execution in the Principle Machine desktop UI](docs/assets/readme/white-box-execution.png)
+
+The program locates ground contact at `t = 1.01015 s` and
+`x = 10.1015 m`. The speed immediately **before** contact is
+`14.0712 m/s`. The terminal `ground_contact` transition then sets the
+post-event velocity to zero; the discontinuity is an explicit event
+transition, not a numerical artifact.
+
+<p align="center">
+  <img src="docs/assets/readme/projectile-trajectory.png" width="49%" alt="Deterministic horizontal-projectile trajectory from 5 metres to ground contact">
+  <img src="docs/assets/readme/projectile-3d.gif" width="49%" alt="3D observation-layer animation driven by the projectile simulation trace">
+</p>
+
+The 3D view is a replaceable **observation layer** driven by the deterministic
+timeline; it is not presented as a general-purpose 3D physics engine.
+
+Full exported evidence:
+
+- [20 m free-fall simulation record](sample/20260728_074448.md), with 203
+  trace steps, one terminal event, explicit commit, and a replayable session;
+- [horizontal-projectile simulation record](sample/20260728_074806.md), with
+  parameter provenance, event localization, state and trajectory hashes, and
+  packaged visual assets.
+
+### What makes this more than “an LLM calling a formula”
+
+- **Asymmetric authority:** the LLM may propose semantic interpretations, but
+  it cannot select an invalid physical model, advance simulation state, or
+  commit a prediction as fact.
+- **Executable law contracts:** a law declares inputs, outputs, units,
+  applicable objects, preconditions, numerical domain, state mappings,
+  invariants, postconditions, version, and contract hash.
+- **Transactional state:** candidate trials, failed formula chains,
+  hypotheses, and prediction branches cannot silently modify persistent
+  world state. Simulation requires explicit commit.
+- **Execution evidence:** results remain traceable to formal IR, parameter
+  provenance, law version, state deltas, events, hashes, and offline replay.
+
+## Quick start
+
+Python 3.12 is recommended; Python 3.10 or later is required.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.lock
+Copy-Item configs\models.example.json configs\models.json
+python ui_qt.py
+```
+
+Add an OpenAI-compatible chat-completions endpoint and API key to
+`configs/models.json` for the natural-language path. The deterministic tests,
+IR replay, and core reproducibility experiments do not require an LLM or
+network connection.
 
 ## Design principles
 
@@ -87,16 +158,7 @@ tests/fixtures/          Fixed structured test cases
 paper_experiments/       Archived evidence reported in the paper
 ```
 
-## Requirements and installation
-
-Python 3.12 is recommended. The project uses Python 3.10+ syntax.
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-python -m pip install -r requirements.lock
-```
+## Dependency notes
 
 `requirements.in` lists direct dependencies. `requirements.lock` pins the
 baseline direct-dependency versions. When dependencies change, rerun the full
@@ -118,13 +180,7 @@ The natural-language path requires an OpenAI-compatible chat-completions API.
 The deterministic test suite and core reproducibility experiments do not
 require an LLM or network access.
 
-## Start the desktop application
-
-```powershell
-python ui_qt.py
-```
-
-### Timeline, calculation view, and 3D output
+## Timeline, calculation view, and 3D output
 
 - A normal adjudication constructs an analytic timeline from formula results
   and can generate velocity, position, trajectory, and phase plots.

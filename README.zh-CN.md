@@ -9,6 +9,68 @@
 
 软件存档：[DOI: 10.5281/zenodo.21623899](https://doi.org/10.5281/zenodo.21623899)。
 
+> **让语言模型解释世界，让程序决定世界如何演化。**
+
+## 看一次完整运行
+
+下面的案例从一条自然语言要求开始：让小球以 `10 m/s` 的水平速度从
+`5 m` 高处向右抛出，忽略空气阻力，并持续模拟至接触地面。
+
+LLM 先提出结构化解释；程序随后检查正式 IR、对象类型、输入、前置条件和
+可执行规律契约，再建立隔离的持续模拟会话。右侧计算层显示的不是事后生成
+的解释文案，而是真实程序轨迹：单步积分、事件驱动推进、事件前后状态、步骤
+哈希以及显式状态提交。
+
+![原理机桌面端中的平抛白箱执行过程](docs/assets/readme/white-box-execution.png)
+
+程序把落地事件定位在 `t = 1.01015 s`、`x = 10.1015 m`。小球在接触地面
+**之前**的速度为 `14.0712 m/s`；随后终止性的 `ground_contact` 事件将
+事件后速度置为零。因此速度曲线末端的不连续变化来自显式事件跃迁，而不是
+数值误差。
+
+<p align="center">
+  <img src="docs/assets/readme/projectile-trajectory.png" width="49%" alt="从五米高处到接触地面的确定性平抛轨迹">
+  <img src="docs/assets/readme/projectile-3d.gif" width="49%" alt="由平抛持续模拟轨迹驱动的三维观察层动画">
+</p>
+
+这里的三维视图是由确定性时间轴驱动、可以替换的**观察层**，不是通用三维
+物理引擎。
+
+完整导出证据：
+
+- [20 m 自由落体持续模拟记录](sample/20260728_074448.md)：203 个轨迹步骤、
+  一个终止事件、显式提交和可重放会话；
+- [平抛持续模拟记录](sample/20260728_074806.md)：包含参数来源、事件定位、
+  状态与轨迹哈希，以及打包后的可视化资源。
+
+### 它为什么不只是“让 LLM 调一个公式”
+
+- **不对称的计算权威**：LLM 可以提出语义解释，但不能选择无效物理模型、
+  推进模拟状态或把预测直接提交为事实。
+- **可执行规律契约**：规律声明输入、输出、单位、适用对象、前置条件、数值
+  适用域、状态映射、不变量、后置条件、版本和契约哈希。
+- **事务化状态**：候选验算、失败公式链、假设和预测分支不能静默修改持久
+  世界状态；持续模拟必须显式提交。
+- **执行证据**：结果可以追溯到正式 IR、参数来源、规律版本、状态差分、
+  事件、哈希和离线重放。
+
+## 快速开始
+
+推荐 Python 3.12，最低需要 Python 3.10。
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.lock
+Copy-Item configs\models.example.json configs\models.json
+python ui_qt.py
+```
+
+自然语言入口需要在 `configs/models.json` 中填写兼容 OpenAI
+Chat Completions 的服务地址和 API Key。确定性测试、IR 重放和核心复现实验
+不需要 LLM 或网络。
+
 ## 设计原则
 
 1. **LLM 与程序各守边界**：LLM 不承担数值计算，程序不猜测自然语言意图。
@@ -63,16 +125,7 @@ tests/                   无网络确定性测试
 tests/fixtures/          固定结构化测试语料
 ```
 
-## 环境与安装
-
-推荐 Python 3.12。项目使用 Python 3.10 以上语法。
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-python -m pip install -r requirements.lock
-```
+## 依赖说明
 
 `requirements.in` 记录直接依赖，`requirements.lock` 固定当前基线版本。更新依赖时应先运行测试，再更新锁文件和运行记录中的环境信息。
 
@@ -93,13 +146,7 @@ Copy-Item configs\models.example.json configs\models.json
 
 `configs/models.json` 已加入 `.gitignore`。不要提交真实 API 密钥；如果密钥曾出现在公开仓库或日志中，应立即在服务商控制台撤销并更换。
 
-## 启动
-
-```powershell
-python ui_qt.py
-```
-
-### 时间轴、计算层与 3D
+## 时间轴、计算层与 3D
 
 - 普通判定使用公式结果构造解析时间轴；计算完成后自动生成速度、位置、轨迹和阶段图。
 - 持续模拟使用当前活动分支的确定性 trace 构造独立时间轴；每次 `step`、`run_event` 或 `run_complete` 后自动刷新。
@@ -163,7 +210,7 @@ python run_record.py replay-ir free_fall.yuanli.json
 
 原始路线 T4 新增 `LawDefinition`：统一声明输入、输出、对象类型、前置条件、可执行数值域、近似、状态映射、执行器、不变量和后置条件。现有公式引擎继续作为 `DeterministicFormulaExecutor` 的计算内核；当前 34/34 条公式均已完成原生迁移，不再使用 `legacy_compatibility`。
 
-原始路线 T5 的持续模拟内核提供 `yuanli.simulation/v1`。T5.1–T5.10 已全部落地并通过正式目录 156/156 总回归：状态快照、活动过程、确定性事件队列、事件驱动推进、阶段边界、多对象原子更新、规律冲突治理、状态分支、统一预测查询和只读因果查询均已进入内核。
+原始路线 T5 的持续模拟内核提供 `yuanli.simulation/v1`。T5.1–T5.10 已全部落地并通过正式目录 204/204 总回归：状态快照、活动过程、确定性事件队列、事件驱动推进、阶段边界、多对象原子更新、规律冲突治理、状态分支、统一预测查询和只读因果查询均已进入内核。
 
 模拟适配器只接受完成 T4 原生迁移的规律，并在模拟程序和每一步记录中保存规律版本及契约哈希；重放时如果规律契约发生变化，程序会明确拒绝。
 
